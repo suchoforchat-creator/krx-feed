@@ -1,34 +1,34 @@
 ts_kst,asset,key,value,unit,window,change_abs,change_pct,source,quality,url,notes
-2026-12-04 20:09,KOSPI,idx,5241.549805,pt,1D,-276.720215,-0.050146,YahooFinance(^KS11),secondary,https://finance.yahoo.com/quote/^KS11,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,KOSDAQ,idx,711.390015,pt,1D,-44.73999,-0.05917,YahooFinance(^KQ11),secondary,https://finance.yahoo.com/quote/^KQ11,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,KOSPI,advance,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSPI,decline,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSPI,unchanged,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSDAQ,advance,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSDAQ,decline,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSDAQ,unchanged,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSPI,limit_up,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSPI,limit_down,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSPI,trin,,ratio,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KOSPI,trading_value,,KRW,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,K200,hv30,,vol,30D,,,YahooFinance(^KS200),secondary,https://finance.yahoo.com/quote/^KS200,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,ES,basis,-0.006344,ratio,1D,,,YahooFinance(ES=F),secondary,https://finance.yahoo.com/quote/ES=F,source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN;source_dates_mixed=2026-12-04|2026-12-03
-2026-12-04 20:09,NQ,basis,-0.017936,ratio,1D,,,YahooFinance(NQ=F),secondary,https://finance.yahoo.com/quote/NQ=F,source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN;source_dates_mixed=2026-12-04|2026-12-03
-2026-12-04 20:09,SOX,ret_1w,0.13988,return,1W,,,YahooFinance(^SOX),secondary,https://finance.yahoo.com/quote/^SOX,source_date=2026-12-03;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
-2026-12-04 20:09,SOX,ret_1m,-0.056423,return,1M,,,YahooFinance(^SOX),secondary,https://finance.yahoo.com/quote/^SOX,source_date=2026-12-03;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
-2026-12-04 20:09,USD/KRW,spot,1322.040039,KRW,1D,-3.539917,-0.00267,YahooFinance(KRW=X),secondary,https://finance.yahoo.com/quote/KRW=X,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,DXY,idx,105.278,idx,1D,,,yfinance,secondary,https://finance.yahoo.com/quote/DX-Y.NYB,fallback:yfinance:DX-Y.NYB;source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,UST2Y,yield,,pct,1D,,,KIS,primary,,"parse_failed:https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,all_sources_failed;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,UST10Y,yield,,pct,1D,,,KIS,primary,,"parse_failed:https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10,all_sources_failed;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,KR3Y,yield,3.766,pct,1D,0.027,0.007221,BOK_ECOS,secondary,https://ecos.bok.or.kr/,fallback:ecos:817Y002:010200000;source_date=2026-12-03;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
-2026-12-04 20:09,KR10Y,yield,3.956,pct,1D,0.026,0.006616,BOK_ECOS,secondary,https://ecos.bok.or.kr/,fallback:ecos:817Y002:010210000;source_date=2026-12-03;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
-2026-12-04 20:09,TIPS10Y,yield,,pct,1D,,,KIS,primary,,"parse_failed:https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10,all_sources_failed;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
-2026-12-04 20:09,2s10s_US,spread,,bp,1D,,,KIS,primary,,upstream_missing:UST10Y|UST2Y;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN
-2026-12-04 20:09,2s10s_KR,spread,19.0,bp,1D,,,BOK_ECOS,secondary,https://ecos.bok.or.kr/ https://ecos.bok.or.kr/,ok;source_date=2026-12-03;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
-2026-12-04 20:09,WTI,spot,82.68,USD,1D,-1.68,-0.019915,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/CL=F,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,Brent,spot,90.910004,USD,1D,-2.029999,-0.021842,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/BZ=F,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,Gold,spot,3669.399902,USD,1D,-101.5,-0.026917,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/GC=F,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,Copper,spot,5.578,USD,1D,-0.04,-0.00712,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/HG=F,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,BTC,spot,51242.28125,USD,1D,-1518.609375,-0.028783,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/BTC-USD,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:09,BTC,corr20,0.22297,corr,20D,,,YahooFinance(NQ=F)+finance.yahoo.com,secondary,https://finance.yahoo.com/quote/BTC-USD https://finance.yahoo.com/quote/NQ=F,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
-2026-12-04 20:16:00,VIX,spot,20.530000686645508,pt,1D,,,yfinance,secondary,https://finance.yahoo.com/quote/%5EVIX,source_date=2026-12-04;source_age_calendar_days=0;freshness=SOURCE_DATE_MATCHES_COLLECTION_DATE
+2026-12-05 01:30,KOSPI,idx,5241.55,pt,1D,-276.72002,-0.050146,NaverFinance(KOSPI),secondary,https://fchart.stock.naver.com/sise.nhn,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,KOSDAQ,idx,711.39,pt,1D,-44.740005,-0.05917,NaverFinance(KOSDAQ),secondary,https://fchart.stock.naver.com/sise.nhn,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,KOSPI,advance,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSPI,decline,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSPI,unchanged,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSDAQ,advance,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSDAQ,decline,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSDAQ,unchanged,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSPI,limit_up,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSPI,limit_down,,issues,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSPI,trin,,ratio,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KOSPI,trading_value,,KRW,1D,,,KIS,primary,,"parse_failed:https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd,No tables found;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,K200,hv30,,vol,30D,,,YahooFinance(^KS200),secondary,https://finance.yahoo.com/quote/^KS200,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,ES,basis,0.00061,ratio,1D,,,YahooFinance(ES=F),secondary,https://finance.yahoo.com/quote/ES=F,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,NQ,basis,1.7e-05,ratio,1D,,,YahooFinance(NQ=F),secondary,https://finance.yahoo.com/quote/NQ=F,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,SOX,ret_1w,0.02758,return,1W,,,YahooFinance(^SOX),secondary,https://finance.yahoo.com/quote/^SOX,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,SOX,ret_1m,-0.080689,return,1M,,,YahooFinance(^SOX),secondary,https://finance.yahoo.com/quote/^SOX,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,USD/KRW,spot,1317.969971,KRW,1D,-7.609985,-0.005741,YahooFinance(KRW=X),secondary,https://finance.yahoo.com/quote/KRW=X,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,DXY,idx,104.875,idx,1D,,,yfinance,secondary,https://finance.yahoo.com/quote/DX-Y.NYB,fallback:yfinance:DX-Y.NYB;source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,UST2Y,yield,,pct,1D,,,KIS,primary,,"parse_failed:https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,all_sources_failed;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,UST10Y,yield,,pct,1D,,,KIS,primary,,"parse_failed:https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10,all_sources_failed;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,KR3Y,yield,3.741,pct,1D,-0.025,-0.006638,BOK_ECOS,secondary,https://ecos.bok.or.kr/,fallback:ecos:817Y002:010200000;source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,KR10Y,yield,3.929,pct,1D,-0.027,-0.006825,BOK_ECOS,secondary,https://ecos.bok.or.kr/,fallback:ecos:817Y002:010210000;source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,TIPS10Y,yield,,pct,1D,,,KIS,primary,,"parse_failed:https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10,all_sources_failed;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN"
+2026-12-05 01:30,2s10s_US,spread,,bp,1D,,,KIS,primary,,upstream_missing:UST10Y|UST2Y;source_date=UNKNOWN;freshness=SOURCE_DATE_UNKNOWN
+2026-12-05 01:30,2s10s_KR,spread,18.8,bp,1D,,,BOK_ECOS,secondary,https://ecos.bok.or.kr/ https://ecos.bok.or.kr/,ok;source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,WTI,spot,82.75,USD,1D,-1.610001,-0.019085,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/CL=F,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,Brent,spot,91.209999,USD,1D,-1.730003,-0.018614,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/BZ=F,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,Gold,spot,3776.899902,USD,1D,6.0,0.001591,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/GC=F,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,Copper,spot,5.6435,USD,1D,0.0255,0.004539,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/HG=F,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,BTC,spot,50699.109375,USD,1D,-2061.78125,-0.039078,finance.yahoo.com,secondary,https://finance.yahoo.com/quote/BTC-USD,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:30,BTC,corr20,0.239814,corr,20D,,,finance.yahoo.com+YahooFinance(NQ=F),secondary,https://finance.yahoo.com/quote/BTC-USD https://finance.yahoo.com/quote/NQ=F,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
+2026-12-05 01:40:54,VIX,spot,20.3700008392334,pt,1D,,,yfinance,secondary,https://finance.yahoo.com/quote/%5EVIX,source_date=2026-12-04;source_age_calendar_days=1;freshness=PRIOR_DATE_REFERENCE
