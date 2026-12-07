@@ -2,7 +2,14 @@
 
 요구 사항
 ------------
-* 선물 프록시(ZT/ZN)는 사용하지 않고 FRED → 재무부 TextView → MarketWatch 순으로 시도한다.
+* 선물 프록시(ZT/ZN)는 사용하지 않고 FRED → 재무부 표 → MarketWatch 순으로 시도한다.
+* 재무부 표(2026-12-08 수정): 2026-12-01 재무부 금리 페이지 개편 뒤 TextView HTML에는 표 행이
+  없다(화면 스크립트가 따로 불러 그린다). 그래서 같은 표를 내려주는 CSV를 먼저 읽는다.
+  ① CSV 세 곳(이번 달 · 연도 보관 · 옛 내려받기 주소 — 옛 주소는 개편 뒤 하루 늦게 갱신되는
+  것이 관측됨) 가운데 가장 최근 날짜를 쓰고, 같은 날짜에 빠진 만기는 다른 CSV에서 채운다.
+  ② CSV가 모두 실패할 때만 옛 TextView HTML을 읽는다. 연도는 조회 날짜 범위와 겹치는 해만
+  부른다(연초에만 전년도). 결과 행의 source·quality·notes 표기는 개편 전과 같고, url 은
+  TextView 주소 그대로이되 연도는 원천일의 연도다.
 * 모든 네트워크 요청은 공통 헤더(User-Agent, Accept-Language, Referer)를 사용하고,
   최대 2회 재시도(총 3회)와 2초→6초 지수 백오프를 적용한다.
 * 성공·실패 여부와 파싱 세부 내용은 ``logger.debug``를 통해 출력해 초심자가 직접
@@ -19,7 +26,7 @@ import logging
 import time
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, time as dtime
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 import pandas as pd
 import requests
@@ -40,6 +47,31 @@ TREASURY_REAL_TEXTVIEW_URL = (
     "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
     "TextView?type=daily_treasury_real_yield_curve&field_tdr_date_value={year}"
 )
+TREASURY_BASE_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+# 재무부 표의 내려받기 주소(2026-12-01 개편 뒤). 위 TextView 주소는 결과 행의 url 표기와
+# 마지막 대안(옛 HTML)에만 쓴다.
+TREASURY_TABLE_SOURCES = {
+    "nominal": {
+        "current_month": TREASURY_BASE_URL + "current-month/par-yield-curve/csv/current-month.csv",
+        "archive": TREASURY_BASE_URL + "daily-treasury-rate-archives/par-yield-curve-rates-{year}.csv",
+        "legacy_csv": (
+            TREASURY_BASE_URL
+            + "daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve"
+            + "&field_tdr_date_value={year}&page=&_format=csv"
+        ),
+        "html": TREASURY_TEXTVIEW_URL,
+    },
+    "real": {
+        "current_month": TREASURY_BASE_URL + "current-month/par-real-yield-curve/csv/current-month.csv",
+        "archive": TREASURY_BASE_URL + "daily-treasury-rate-archives/par-real-yield-curve-rates-{year}.csv",
+        "legacy_csv": (
+            TREASURY_BASE_URL
+            + "daily-treasury-rates.csv/{year}/all?type=daily_treasury_real_yield_curve"
+            + "&field_tdr_date_value={year}&page=&_format=csv"
+        ),
+        "html": TREASURY_REAL_TEXTVIEW_URL,
+    },
+}
 MARKETWATCH_URLS = {
     "UST2Y": "https://www.marketwatch.com/investing/bond/tmubmusd02y",
     "UST10Y": "https://www.marketwatch.com/investing/bond/tmubmusd10y",
@@ -127,113 +159,153 @@ class USTYieldCollector:
         return None, None
 
     # ------------------------------------------------------------------
-    # 2) 재무부 TextView HTML 파서: 연도·일자 후퇴 로직 포함.
+    # 2) 재무부 표: 연도·단계·일자 후퇴 로직 포함(2026-12-08 CSV 우선으로 바꿈).
     # ------------------------------------------------------------------
-    def _fetch_treasury_textview(self, target: date) -> Dict[str, float]:
-        result: Dict[str, float] = {}
-        years = [target.year - offset for offset in range(0, 3)]
-        for year in years:
-            url = TREASURY_TEXTVIEW_URL.format(year=year)
-            response = self._request(url)
-            if response is None:
-                continue
+    def _treasury_tiers(self, kind: str, year: int, target: date) -> List[List[Tuple[str, str]]]:
+        """연도 하나에서 부를 주소를 단계별로 돌려준다. 앞 단계에서 값을 찾으면 뒤 단계는 부르지 않는다.
+
+        1단계: CSV 세 곳(이번 달 → 연도 보관 → 옛 내려받기). 셋 중 가장 최근 날짜를 쓴다.
+        2단계: 옛 TextView HTML(개편 전 경로. 지금은 표 행이 없어 CSV가 모두 실패할 때만 부른다).
+        """
+        sources = TREASURY_TABLE_SOURCES[kind]
+        first: List[Tuple[str, str]] = []
+        if year == target.year:
+            first.append(("csv", sources["current_month"]))
+        first.append(("csv", sources["archive"].format(year=year)))
+        first.append(("csv", sources["legacy_csv"].format(year=year)))
+        return [first, [("html", sources["html"].format(year=year))]]
+
+    @staticmethod
+    def _treasury_years(target: date, max_days_back: int) -> List[int]:
+        """조회 날짜 범위(target - max_days_back ~ target)와 겹치는 연도만 부른다(연초에만 전년도)."""
+        earliest = target - timedelta(days=max_days_back)
+        return sorted({target.year, earliest.year}, reverse=True)
+
+    def _treasury_tables(self, mode: str, url: str) -> List[pd.DataFrame]:
+        """주소 하나를 읽어 표 후보를 돌려준다. 실패하면 빈 목록(다음 주소로 넘어간다)."""
+        response = self._request(url)
+        if response is None:
+            return []
+        text = response.text or ""
+        if mode == "csv":
+            if text.lstrip().startswith("<"):
+                # CSV 자리에 HTML(오류·안내 화면)이 오면 표로 읽지 않는다.
+                self._debug("treasury_csv_not_csv", url=url)
+                return []
             try:
-                tables = pd.read_html(io.StringIO(response.text))
+                tables = [pd.read_csv(io.StringIO(text))]
+            except Exception as exc:  # pragma: no cover - CSV 구조 변경 대비
+                self._debug("treasury_csv_error", url=url, error=str(exc))
+                return []
+        else:
+            try:
+                tables = pd.read_html(io.StringIO(text))
             except Exception as exc:  # pragma: no cover - HTML 구조 변경 대비
                 self._debug("treasury_read_html_error", url=url, error=str(exc))
-                continue
+                return []
+        normalized = []
+        for table in tables:
+            table = table.copy()
+            table.columns = [str(col).strip().lstrip("﻿") for col in table.columns]
+            normalized.append(table)
+        return normalized
 
-            candidate = None
-            for table in tables:
-                cols = {col.strip(): idx for idx, col in enumerate(table.columns)}
-                if "Date" in cols and "2 Yr" in cols and "10 Yr" in cols:
-                    candidate = table
-                    break
-            if candidate is None:
-                self._debug("treasury_no_table", url=url)
-                continue
+    def _treasury_latest_row(
+        self,
+        kind: str,
+        target: date,
+        columns: Dict[str, str],
+        max_days_back: int,
+        low: float,
+    ) -> Tuple[date | None, Dict[str, float]]:
+        """target부터 max_days_back일 안에서 값이 있는 가장 최근 날짜의 행을 고른다.
 
-            candidate["Date"] = pd.to_datetime(candidate["Date"], errors="coerce")
-            candidate = candidate.dropna(subset=["Date"]).set_index("Date")
-
-            for offset in range(0, 6):  # 최대 5영업일 후퇴
-                day = target - timedelta(days=offset)
-                try:
-                    row = candidate.loc[pd.Timestamp(day)]
-                except KeyError:
-                    continue
-                if isinstance(row, pd.DataFrame):
-                    row = row.iloc[0]
-                for column, asset in {"2 Yr": "UST2Y", "10 Yr": "UST10Y"}.items():
-                    try:
-                        value = float(row[column])
-                    except (TypeError, ValueError):
+        한 단계 안의 주소(CSV 세 곳)는 모두 읽어 가장 최근 날짜를 쓴다. 같은 날짜면 앞 주소의
+        값을 쓰고, 앞 주소에 없던 만기만 같은 날짜의 뒤 주소에서 채운다(원천일은 그대로).
+        값 범위는 low < 값 < 10. 결과 행을 만드는 _build_frame 은 별도로 0 < 값 < 10 을 요구한다
+        (개편 전부터의 제한 — 실질금리 0 이하는 최종 행에서 빠진다).
+        """
+        for year in self._treasury_years(target, max_days_back):
+            for tier in self._treasury_tiers(kind, year, target):
+                best_day: date | None = None
+                best_values: Dict[str, float] = {}
+                best_urls: Dict[str, str] = {}
+                for mode, url in tier:
+                    candidate = None
+                    for table in self._treasury_tables(mode, url):
+                        if "Date" in table.columns and all(col in table.columns for col in columns):
+                            candidate = table
+                            break
+                    if candidate is None:
+                        self._debug(f"{kind}_treasury_no_table", url=url)
                         continue
-                    if 0 < value < 10:
-                        if asset not in result:
-                            result[asset] = value
-                            self._source_dates[("treasury", asset)] = day
-                if result:
+                    candidate = candidate.copy()
+                    candidate["Date"] = pd.to_datetime(candidate["Date"], errors="coerce")
+                    candidate = candidate.dropna(subset=["Date"]).set_index("Date")
+                    for offset in range(0, max_days_back + 1):
+                        day = target - timedelta(days=offset)
+                        if best_day is not None and day < best_day:
+                            break  # 앞 주소가 이미 더 최근 날짜를 찾았다
+                        if best_day is not None and day == best_day and len(best_values) == len(columns):
+                            break  # 같은 날짜이고 빠진 만기가 없다
+                        try:
+                            row = candidate.loc[pd.Timestamp(day)]
+                        except KeyError:
+                            continue
+                        if isinstance(row, pd.DataFrame):
+                            row = row.iloc[0]
+                        values: Dict[str, float] = {}
+                        for column, asset in columns.items():
+                            try:
+                                value = float(row[column])
+                            except (TypeError, ValueError):
+                                self._debug(f"{kind}_treasury_value_error", url=url, column=column)
+                                continue
+                            if low < value < 10:
+                                values[asset] = value
+                            else:
+                                self._debug(f"{kind}_treasury_range_violation", column=column, value=value)
+                        if not values:
+                            continue
+                        if best_day is not None and day == best_day:
+                            for asset, value in values.items():  # 같은 날짜: 빠진 만기만 채운다
+                                if asset not in best_values:
+                                    best_values[asset] = value
+                                    best_urls[asset] = url
+                        else:
+                            best_day, best_values = day, values
+                            best_urls = {asset: url for asset in values}
+                        break
+                if best_day is not None:
                     self._debug(
-                        "treasury_success",
-                        url=url,
-                        days_back=offset,
-                        values={k: round(v, 4) for k, v in result.items()},
+                        f"{kind}_treasury_success",
+                        urls=best_urls,
+                        days_back=(target - best_day).days,
+                        values={k: round(v, 4) for k, v in best_values.items()},
                     )
-                    return result
+                    return best_day, best_values
+        return None, {}
+
+    def _fetch_treasury_textview(self, target: date) -> Dict[str, float]:
+        day, result = self._treasury_latest_row(
+            "nominal", target, {"2 Yr": "UST2Y", "10 Yr": "UST10Y"}, max_days_back=5, low=0
+        )
+        for asset in result:
+            self._source_dates[("treasury", asset)] = day
         return result
 
     # ------------------------------------------------------------------
-    # TIPS(실질금리) 전용 재무부 TextView 파서.
+    # TIPS(실질금리) 전용 재무부 표.
     # 실패해도 호출부에서 다음 폴백(MarketWatch)으로 넘어가므로
     # 여기서는 빈 dict만 반환한다.
     # ------------------------------------------------------------------
     def _fetch_treasury_real_textview(self, target: date) -> Dict[str, float]:
-        result: Dict[str, float] = {}
-        years = [target.year - offset for offset in range(0, 3)]
-        for year in years:
-            url = TREASURY_REAL_TEXTVIEW_URL.format(year=year)
-            response = self._request(url)
-            if response is None:
-                continue
-            try:
-                tables = pd.read_html(io.StringIO(response.text))
-            except Exception as exc:  # pragma: no cover
-                self._debug("treasury_real_read_html_error", url=url, error=str(exc))
-                continue
-
-            candidate = None
-            for table in tables:
-                columns = [str(col).strip() for col in table.columns]
-                if "Date" in columns and "10 YR" in columns:
-                    candidate = table
-                    break
-            if candidate is None:
-                self._debug("treasury_real_no_table", url=url)
-                continue
-
-            candidate["Date"] = pd.to_datetime(candidate["Date"], errors="coerce")
-            candidate = candidate.dropna(subset=["Date"]).set_index("Date")
-            for offset in range(0, 8):  # 영업일/휴일 고려해 최대 7일 탐색
-                day = target - timedelta(days=offset)
-                try:
-                    row = candidate.loc[pd.Timestamp(day)]
-                except KeyError:
-                    continue
-                if isinstance(row, pd.DataFrame):
-                    row = row.iloc[0]
-                try:
-                    value = float(row["10 YR"])
-                except (TypeError, ValueError):
-                    self._debug("treasury_real_value_error", raw=row.get("10 YR"))
-                    continue
-                # TIPS는 음수가 나올 수 있으므로 -10~10 범위를 허용한다.
-                if -10 < value < 10:
-                    result["TIPS10Y"] = value
-                    self._source_dates[("treasury_real", "TIPS10Y")] = day
-                    self._debug("treasury_real_success", url=url, days_back=offset, value=value)
-                    return result
-                self._debug("treasury_real_range_violation", value=value)
+        # TIPS는 음수가 나올 수 있으므로 -10~10 범위를 허용한다. 영업일·휴일을 고려해 최대 7일 탐색.
+        day, result = self._treasury_latest_row(
+            "real", target, {"10 YR": "TIPS10Y"}, max_days_back=7, low=-10
+        )
+        for asset in result:
+            self._source_dates[("treasury_real", asset)] = day
         return result
 
     # ------------------------------------------------------------------
@@ -344,13 +416,16 @@ class USTYieldCollector:
                 # 2) 재무부 TextView 값 활용
                 if asset in treasury_values:
                     value = treasury_values[asset]
-                    url = TREASURY_TEXTVIEW_URL.format(year=target.year)
+                    # 주소의 연도는 원천일의 연도(연초에 전년도 값을 쓰면 전년도 표를 가리킨다).
+                    day = self._source_dates.get(("treasury", asset))
+                    url = TREASURY_TEXTVIEW_URL.format(year=day.year if day else target.year)
                     source = "treasury"
                     quality = "final"
                     note_text = "fallback:treasury"
                 elif asset in treasury_real_values:
                     value = treasury_real_values[asset]
-                    url = TREASURY_REAL_TEXTVIEW_URL.format(year=target.year)
+                    day = self._source_dates.get(("treasury_real", asset))
+                    url = TREASURY_REAL_TEXTVIEW_URL.format(year=day.year if day else target.year)
                     source = "treasury_real"
                     quality = "final"
                     note_text = "fallback:treasury_real"
