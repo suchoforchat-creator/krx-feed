@@ -377,8 +377,8 @@ def test_workflow_propagates_git_failure_without_force_or_new_schedule():
     assert 'git pull --rebase origin main ||' not in text
     assert 'git add -A out/ ||' not in text
     assert '--force' not in text
-    assert "cron: '30 22 * * 0-4'" in text
-    assert "cron: '00 08 * * 1-5'" in text
+    assert "cron: '47 22 * * 0-4'" in text
+    assert "cron: '17 08 * * 1-5'" in text
     assert text.count('git push\n') == 2
     assert '  push:' not in text
 

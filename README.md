@@ -1,6 +1,6 @@
 # KRX Feed Pipeline
 
-이 프로젝트는 07:30/17:00 KST 예약 파이프라인에서 공개 시장자료를 수집합니다. KIS 조회 자격증명이 실행 환경에 있을 때만 KIS를 우선하고, 없으면 설정된 공개 원천을 사용합니다. 증권사 주문을 실행하는 파이프라인이 아닙니다. 확보한 원시 시계열을 `raw/`에 저장하고 계산 결과를 `out/latest.csv`와 `out/daily/*.csv`에 반영합니다.
+이 프로젝트는 07:47/17:17 KST 예약 파이프라인에서 공개 시장자료를 수집합니다. KIS 조회 자격증명이 실행 환경에 있을 때만 KIS를 우선하고, 없으면 설정된 공개 원천을 사용합니다. 증권사 주문을 실행하는 파이프라인이 아닙니다. 확보한 원시 시계열을 `raw/`에 저장하고 계산 결과를 `out/latest.csv`와 `out/daily/*.csv`에 반영합니다.
 
 ## 요구 사항 요약
 
@@ -31,7 +31,7 @@ python pipeline.py --phase 1700 --tz Asia/Seoul --reconcile
 
 ## GitHub Actions
 
-`.github/workflows/data-pipeline.yml`은 월~금 07:30/17:00 KST에 파이프라인을 구동합니다. 충돌 방지를 위해 `fetch-depth: 0`, `git pull --rebase`를 포함하고 있으며, `permissions: { contents: write }`가 지정되어 자동 커밋이 가능합니다.
+`.github/workflows/data-pipeline.yml`은 월~금 07:47/17:17 KST(UTC 전날 22:47·08:17)에 파이프라인을 구동합니다. GitHub 예약은 매시 정각에 가장 붐벼 늦거나 빠질 수 있어 정각을 비켰습니다(단계 이름 `0730`·`1700`은 그대로). `cron` 문자열과 각 작업의 `if: github.event.schedule == '...'` 문자열은 글자 그대로 같아야 하며 `tests/test_workflow_runtime_contract.py`가 이를 검사합니다. 충돌 방지를 위해 `fetch-depth: 0`, `git pull --rebase`를 포함하고 있으며, `permissions: { contents: write }`가 지정되어 자동 커밋이 가능합니다.
 
 ## 구성 파일
 
@@ -40,7 +40,7 @@ python pipeline.py --phase 1700 --tz Asia/Seoul --reconcile
 - `src/kis/*`: KIS 토큰/마켓 래퍼. 앱키가 없으면 빈 데이터프레임을 반환하고, 파이프라인이 자동으로 2차·3차 소스로 폴백합니다.
 - `src/compute.py`: HV, 상관, TRIN, 베이시스 등 파생 계산을 수행합니다.
 - `src/storage.py`: 원시/결과 저장, 보존 정책(180일)을 관리합니다.
-- `src/reconcile.py`: 17:00 리컨실 로직.
+- `src/reconcile.py`: `1700` 단계(17:17 예약) 리컨실 로직.
 
 ## 테스트
 

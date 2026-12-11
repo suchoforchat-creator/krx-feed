@@ -2,9 +2,12 @@ name: data-pipeline
 
 on:
   schedule:
-    # Monday-Friday 07:30 KST (22:30 UTC, previous day)
-    - cron: '30 22 * * 0-4'
-    - cron: '00 08 * * 1-5'
+    # Off the top of the hour on purpose: GitHub delays or drops scheduled runs most at :00.
+    # Each cron string must equal its job's `if: github.event.schedule == '...'` exactly.
+    # Monday-Friday 07:47 KST (22:47 UTC, previous day) -> collect_0730
+    - cron: '47 22 * * 0-4'
+    # Monday-Friday 17:17 KST (08:17 UTC) -> finalize_1700
+    - cron: '17 08 * * 1-5'
   workflow_dispatch:
     inputs:
       phase:
@@ -35,7 +38,7 @@ env:
 
 jobs:
   collect_0730:
-    if: github.event.schedule == '30 22 * * 0-4' || (github.event_name == 'workflow_dispatch' && inputs.phase == '0730')
+    if: github.event.schedule == '47 22 * * 0-4' || (github.event_name == 'workflow_dispatch' && inputs.phase == '0730')
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +79,7 @@ jobs:
           git push
 
   finalize_1700:
-    if: github.event.schedule == '00 08 * * 1-5' || (github.event_name == 'workflow_dispatch' && (inputs.phase == '1700' || inputs.phase == 'recovery'))
+    if: github.event.schedule == '17 08 * * 1-5' || (github.event_name == 'workflow_dispatch' && (inputs.phase == '1700' || inputs.phase == 'recovery'))
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
