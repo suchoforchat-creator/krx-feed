@@ -12,6 +12,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 from ..optional_pykrx import LazyPykrx
+from ..sources import yahoo_session
 
 bond = LazyPykrx("bond")
 stock = LazyPykrx("stock")
@@ -67,6 +68,8 @@ class KISClient:
         self._cached_token: Optional[Dict[str, Any]] = None
         self.symbol_not_found: set[str] = set()
         self.yield_failure_meta: Dict[str, Dict[str, str]] = {}
+        # 어느 길로 Yahoo 값을 냈는지(심볼별). 진단용이며 출력 스키마에는 들어가지 않는다.
+        self.yahoo_paths: Dict[str, Dict[str, Any]] = {}
 
     @property
     def use_live(self) -> bool:
@@ -277,23 +280,86 @@ class KISClient:
         if not isinstance(close, pd.Series):
             raise ValueError(f"unable to locate close column for {symbol}")
 
-        close = pd.to_numeric(close, errors="coerce").dropna()
+        close = pd.to_numeric(close, errors="coerce")
+        meta_filled = False
+        if len(close) and pd.isna(close.iloc[-1]) and symbol in self._us_index_symbols():
+            close, meta_filled = self._fill_us_last_close(symbol, data, close)
+        close = close.dropna()
         if close.empty:
             raise ValueError(f"no close data for {symbol}")
 
         close = close.tail(periods)
         idx = _to_kst_index(close.index)
         length = len(close)
+        sources = [f"YahooFinance({symbol})"] * length
+        if meta_filled:
+            sources[-1] = yahoo_session.US_META_SOURCE.format(symbol=symbol)
         data_dict = {
             "ts_kst": list(idx),
             "source_date": [pd.Timestamp(item).date() for item in close.index],
             "value": close.to_numpy().reshape(length),
-            "source": [f"YahooFinance({symbol})"] * length,
+            "source": sources,
             "quality": ["secondary"] * length,
             "url": [f"https://finance.yahoo.com/quote/{symbol}"] * length,
         }
         frame = pd.DataFrame(data_dict)
         return frame
+
+    def _note_yahoo_path(self, symbol: str, info: Dict[str, Any]) -> None:
+        paths = getattr(self, "yahoo_paths", None)
+        if isinstance(paths, dict):
+            paths[symbol] = info
+
+    def _us_index_symbols(self) -> set:
+        section = self.fallback.get("indexes", {}) if isinstance(self.fallback, dict) else {}
+        return {section[name] for name in ("SPX", "NDX", "SOX") if section.get(name)}
+
+    def _fill_us_last_close(self, symbol: str, data: pd.DataFrame, close: pd.Series) -> tuple:
+        """마지막 일봉 Close 가 비었을 때만 불린다. 어떤 실패든 기존 동작(그 행을 버림)으로 돌아간다."""
+        try:
+            meta = yf.Ticker(symbol).get_history_metadata()
+            filled, info = yahoo_session.fill_last_close_from_meta(
+                close, yahoo_session.column(data, "High"), yahoo_session.column(data, "Low"),
+                meta, symbol, kst_now())
+        except Exception as exc:
+            info = {"path": "daily_close", "reason": "error:" + type(exc).__name__}
+            filled = close
+        self._note_yahoo_path(symbol, info)
+        used = info.get("path") == "meta_regular_close"
+        logger.warning("Yahoo %s last daily close empty -> %s (%s)", symbol,
+                       info.get("path"), info.get("reason") or info.get("session"))
+        return filled, used
+
+    def _yf_intraday_close(self, symbol: str) -> pd.Series:
+        data = yf.download(
+            symbol,
+            period="5d",
+            interval="30m",
+            progress=False,
+            auto_adjust=False,
+            threads=False,
+        )
+        close = yahoo_session.column(data, "Close")
+        if close is None or close.dropna().empty:
+            raise ValueError("INTRADAY_CLOSE_UNAVAILABLE")
+        return close
+
+    def _fx_session_close(self, symbol: str, frame: pd.DataFrame) -> pd.DataFrame:
+        """Yahoo 환율 일봉을 15:30 KST 값으로 보정한다. 어떤 실패든 받은 frame 을 그대로 돌려준다."""
+        try:
+            # 끝난 봉인지는 분봉 요청을 '시작한' 시각으로 본다 — 15:30 직전에 받은 진행 중인 봉이
+            # 응답 처리 중에 15:30 을 넘겨도 끝난 봉으로 치지 않는다.
+            started = kst_now()
+            fixed, info = yahoo_session.apply_fx_session_close(
+                frame, self._yf_intraday_close(symbol), symbol, started)
+        except Exception as exc:
+            info = {"path": "daily_close", "reason": "error:" + type(exc).__name__}
+            fixed = frame
+        self._note_yahoo_path(symbol, info)
+        logger.info("Yahoo %s fx path=%s replaced=%s mixed=%s rejected=%s reason=%s", symbol,
+                    info.get("path"), info.get("replaced"), info.get("mixed"),
+                    sorted((info.get("rejected") or {}).keys()), info.get("reason"))
+        return fixed
 
     def _fallback_symbol(self, group: str, name: str) -> Optional[str]:
         section = self.fallback.get(group, {})
@@ -501,7 +567,7 @@ class KISClient:
         symbol = self._fallback_symbol("fx", name)
         if symbol:
             try:
-                return self._yf_history(symbol, periods)
+                return self._fx_session_close(symbol, self._yf_history(symbol, periods))
             except Exception as exc:  # pragma: no cover - network dependent
                 logger.warning("fx fallback failed for %s (%s): %s", name, symbol, exc)
         return pd.DataFrame()

@@ -21,6 +21,7 @@ from .utils import (
 )
 
 from .source_dates import bind_note, latest_source_date
+from .sources.yahoo_session import is_mixed_basis
 from .time_contract import RAW_NAIVE_TIMEZONE, normalize_kst_times
 
 logger = logging.getLogger(__name__)
@@ -395,6 +396,12 @@ def compute_records(ts, raw: Dict[str, pd.DataFrame], notes: Optional[Dict[str, 
         change_abs = _change(bundle.series)
         change_pct = _pct_change(bundle.series)
         note_text = note(asset, key)
+        if asset == "USD/KRW" and key == "spot" and is_mixed_basis(bundle.source):
+            # 마지막 두 값의 기준이 다르다(한쪽은 15:30 KST 값, 한쪽은 일봉 Close). 그 차이는 하루 변화가 아니므로
+            # 값은 그대로 두고 변화만 비운다. 어느 쪽이 어느 기준인지는 source 글자가 말한다.
+            change_abs = float("nan")
+            change_pct = float("nan")
+            note_text = _append_note(note_text, "change_basis_mixed")
         bounds = validation_rules.get((asset, key), (None, None))
         if not _validate_range(value, *bounds):
             logger.debug(
