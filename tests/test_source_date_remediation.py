@@ -66,20 +66,26 @@ def publish(tmp_path, rows, target=date(2026, 10, 1), now=None):
     ('2026-10-09T20:00:00', '1700', '2026-10-08'),
     ('2026-09-28T07:30:00', '0730', '2026-09-23'),
     ('2026-10-03T01:00:00', '1700', '2026-10-02'),
+    ('2027-01-04T07:31:00', '0730', '2026-12-30'),
+    ('2027-01-04T17:17:00', '1700', '2027-01-04'),
+    ('2027-02-10T07:31:00', '0730', '2027-02-05'),
+    ('2027-05-04T07:31:00', '0730', '2027-04-30'),
+    ('2027-07-20T07:31:00', '0730', '2027-07-16'),
+    ('2027-09-17T07:31:00', '0730', '2027-09-13'),
 ])
 def test_completed_session_boundaries(run, phase, expected):
     assert completed_session(datetime.fromisoformat(run).replace(tzinfo=KST), phase).isoformat() == expected
 
 
-def test_calendar_expiry_does_not_infer_2027():
+def test_calendar_expiry_does_not_infer_2028():
     with pytest.raises(ValueError, match='CALENDAR_EXPIRED'):
-        completed_session(datetime(2027, 1, 2, 17, tzinfo=KST))
+        completed_session(datetime(2028, 1, 2, 17, tzinfo=KST))
 
 
 @pytest.mark.parametrize('phase', ['0730', '1700'])
 def test_calendar_expiry_cannot_hide_in_early_phase(phase):
     with pytest.raises(ValueError, match='CALENDAR_EXPIRED'):
-        completed_session(datetime(2027, 1, 1, 1, tzinfo=KST), phase)
+        completed_session(datetime(2028, 1, 1, 1, tzinfo=KST), phase)
 
 
 def test_before_calendar_coverage_is_not_inferred():
