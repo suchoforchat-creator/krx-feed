@@ -21,7 +21,9 @@ from .utils import (
 )
 
 from .source_dates import bind_note, latest_source_date
+from .session_dates import previous_session
 from .sources.yahoo_session import is_mixed_basis
+from .sources.vkospi import HIGHEST as VKOSPI_HIGHEST, LOWEST as VKOSPI_LOWEST, URL as VKOSPI_URL
 from .time_contract import RAW_NAIVE_TIMEZONE, normalize_kst_times
 
 logger = logging.getLogger(__name__)
@@ -387,6 +389,7 @@ def compute_records(ts, raw: Dict[str, pd.DataFrame], notes: Optional[Dict[str, 
         ("KR10Y", "yield"): (0.0, 20.0),
         # 실질금리(TIPS10Y)는 0~10% 범위 내에서만 유효한 값으로 본다.
         ("TIPS10Y", "yield"): (0.0, 10.0),
+        ("VKOSPI", "idx"): (VKOSPI_LOWEST, VKOSPI_HIGHEST),
         ("2s10s_US", "spread"): (-300.0, 300.0),
         ("2s10s_KR", "spread"): (-300.0, 300.0),
     }
@@ -576,6 +579,19 @@ def compute_records(ts, raw: Dict[str, pd.DataFrame], notes: Optional[Dict[str, 
             ),
         ]
     )
+
+    if "VKOSPI" in raw:
+        # 수집이 물어본 날은 값이 없어도 줄을 남긴다. 원천과 주소를 비워 두면 _record가 'KIS'라고 적으므로 미리 채운다.
+        vkospi = series_for("VKOSPI", "close")
+        vkospi.source = vkospi.source or "krx"
+        vkospi.quality = vkospi.quality or "secondary"
+        vkospi.url = vkospi.url or VKOSPI_URL
+        days = [stamp.date() for stamp in vkospi.series.index[-2:]]
+        if len(days) == 1 or (len(days) == 2 and previous_session(days[1]) != days[0]):
+            # 바로 앞 거래일의 값이 빠졌으면 그 차이는 하루 변화가 아니다. 값만 남긴다.
+            vkospi.series = vkospi.series.iloc[-1:]
+            notes_map = {**notes_map, "VKOSPI:idx": _append_note(note("VKOSPI", "idx"), "previous_session_missing")}
+        add_simple("VKOSPI", "idx", vkospi, unit="pt")
 
     add_simple("USD/KRW", "spot", usdkrw, unit="KRW")
     add_simple("DXY", "idx", dxy_series, unit="idx")

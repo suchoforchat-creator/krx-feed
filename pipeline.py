@@ -18,7 +18,7 @@ import yfinance as yf  # VIX 0순위 소스로 사용
 import update_history
 from src import compute, reconcile
 from src.kis import KISClient, market
-from src.sources import commod_crypto
+from src.sources import commod_crypto, vkospi
 from src.sources.dxy import DXYCollector
 from src.sources.krx_breadth import KRXBreadthCollector, determine_target
 from src.sources.kr_rates import KRXKorRates
@@ -374,6 +374,13 @@ def collect_raw(config: Dict, phase: str, *, run_ts=None, target_date=None) -> T
         raw_frames["DXY"] = dxy_frame
         _store_raw("DXY", phase, dxy_frame)
     failure_notes.update(dxy_notes)
+
+    # VKOSPI는 선택 지표다. 받지 못하면 빈 칸과 까닭만 남기고 나머지 수집은 그대로 간다.
+    # 받은 줄은 아래 진단 파일에 그대로 남으므로 raw/에는 따로 저장하지 않는다.
+    vkospi_frame, vkospi_review = vkospi.collect(run_ts, settings=config.get("vkospi"))
+    raw_frames[vkospi.ASSET] = vkospi_frame
+    failure_notes["VKOSPI:idx"] = vkospi.note_of(vkospi_review)
+    vkospi.write_review(Path("debug") / phase / "vkospi_source.json", vkospi_review)
 
     if getattr(client, "symbol_not_found", set()):
         metrics["symbol_not_found"] = sorted(client.symbol_not_found)

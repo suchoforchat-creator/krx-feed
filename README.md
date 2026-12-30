@@ -6,6 +6,7 @@
 
 - KIS 앱키/시크릿(`KIS_APPKEY`, `KIS_APPSECRET`)을 GitHub Secrets에 등록해야 실제 API를 호출할 수 있습니다.
 - 모든 항목은 “KIS(1차) → Yahoo Finance 또는 지정 웹페이지(③~⑤)” 순으로 값을 조회하며, 모든 소스가 실패하면 값을 비워 두고 `notes="parse_failed:<url>,<reason>"` 형식으로 실패 이유를 남깁니다. 국채 수익률(KR3Y/KR10Y)은 “KRX → KOFIA → 한국은행 ECOS → KIS → Naver → Investing.com” 순으로만 폴백하며, fixture/합성값은 사용하지 않습니다.
+- VKOSPI(코스피200 변동성지수)는 KRX 정보데이터시스템의 표 하나를 실행마다 한 번만 부릅니다(준비 요청과 자료 요청 하나씩, 재시도 없음). 받지 못하면 `VKOSPI,idx` 줄의 값을 비우고 `notes`에 `unavailable:<까닭>`을 남기며, 다른 지표의 수집은 그대로 진행합니다. 16시 앞에 받은 그날 줄은 쓰지 않습니다(정규장은 15:45에 끝납니다). `0730` 단계는 오후에 돌아도 이력에는 직전 거래일을 쓰므로, 그날 종가는 `latest.csv`에 먼저 보이고 이력에는 다음 실행이 넣습니다. 진단은 `debug/<phase>/vkospi_source.json`에 있습니다.
 - 합성 시계열은 생성하지 않으며, 확보된 값만 `out/latest.csv`, `out/history.csv`, `out/daily/*.csv`에 반영합니다.
 - 원시 시계열은 `raw/<asset>/<YYYYMMDD>.parquet` 또는 CSV로 보관합니다(파케이 엔진 미설치 시 CSV 폴백).
 

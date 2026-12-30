@@ -52,6 +52,7 @@ HISTORY_COLUMNS: List[str] = [
     "btc",
     "k200_hv30",
     "vix",
+    "vkospi",
     "src_tag",
     "quality",
 ]
@@ -84,6 +85,7 @@ LATEST_TO_HISTORY: Dict[Tuple[str, str], str] = {
     # compute.py에서 K200으로 hv30을 생성하므로 매핑도 동일하게 맞춘다.
     ("K200", "hv30"): "k200_hv30",
     ("VIX", "spot"): "vix",
+    ("VKOSPI", "idx"): "vkospi",
 }
 
 # 값 검증 범위입니다. 범위를 벗어나면 기록하지 않고 공란으로 둡니다.
@@ -99,6 +101,7 @@ VALUE_VALIDATORS: Dict[str, Tuple[Optional[float], Optional[float]]] = {
     # VIX: history에서는 숫자인지만 확인하고, 범위 초과 여부는 디버깅 용도로만 남깁니다.
     # 실거래/지표 해석 단계에서 추가 필터를 적용할 수 있도록 값을 최대한 살려둡니다.
     "vix": (0.0, None),
+    "vkospi": (5.0, 200.0),
     # 나머지 컬럼은 별도 범위 제한이 없습니다.
 }
 
@@ -675,7 +678,8 @@ def _upsert_verified(latest_path, history_path, *, now=None, target_date=None,
     # A KRX session is a bucket, not the claimed quote date of every global series.
     # Core indices/breadth require that session; macro series may be prior-date
     # references. Date provenance and actual observation time stay explicit.
-    frame = frame.loc[~frame["asset"].isin(["KOSPI", "KOSDAQ", "K200"])
+    # VKOSPI도 서울 장의 값이다. 그 거래일의 종가가 아니면 앞날 값을 빌려 채우지 않고 비워 둔다.
+    frame = frame.loc[~frame["asset"].isin(["KOSPI", "KOSDAQ", "K200", "VKOSPI"])
                       | (frame["source_day"] == target)].copy()
     frame = frame.loc[frame["source_day"] == frame.groupby(["asset", "key"])["source_day"].transform("max")].copy()
     frame["date_kst"] = target
